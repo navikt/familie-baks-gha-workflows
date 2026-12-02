@@ -114,5 +114,24 @@ jobs:
       actions: write # slette cacher
 ```
 
+# Deploy ved rekjøring
+
+En rekjøring av en workflow bruker commiten og imaget fra den opprinnelige kjøringen.
+Rekjøres en feilet kjøring på main etter at noe nyere er merget og deployet, ville
+`deploy.yaml` erstattet den nyere versjonen i dev eller prod med en eldre. Derfor feiler
+`deploy.yaml` uten å deploye når en rekjøring (`run_attempt` > 1) på main har en annen commit
+enn main nå peker på.
+
+Jobb-oppsummeringen viser hva du kan gjøre i stedet:
+
+* Start workflowen på nytt fra main med «Run workflow» for å deploye siste versjon.
+* Har de nyere commitene en egen kjøring som feilet, rekjør den i stedet.
+* Endrer de nyere commitene bare filer som ikke trigger deploy (f.eks. `paths-ignore` for
+  `.md` og `.github`), kan du også deploye det eksisterende imaget med workflowen for manuell
+  deploy med image (`deploy-with-tag.yaml`), hvis repoet har den. Oppsummeringen viser tag og
+  image-navn.
+
+Første kjøring og deploy fra andre brancher enn main påvirkes ikke.
+
 # Kontaktinformasjon
 For NAV-interne kan henvendelser rettes til #team-familie på slack. Ellers kan man opprette et issue her på github.

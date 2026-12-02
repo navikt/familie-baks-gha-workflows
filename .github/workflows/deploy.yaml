@@ -32,6 +32,33 @@ jobs:
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # ratchet:step-security/harden-runner@v2.23.0
         with:
           egress-policy: audit
+      - name: Stopp rekjøring av en eldre commit enn main
+        # En rekjøring bruker commiten og imaget fra den opprinnelige kjøringen. Har main fått
+        # nyere commits, kunne deployet erstattet en nyere versjon som allerede er deployet.
+        if: github.run_attempt != '1' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          CLUSTER: ${{ inputs.cluster }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          main_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          if [ "$main_sha" = "$SHA" ]; then
+            exit 0
+          fi
+          image_navn="${IMAGE##*/}"
+          echo "::error title=Rekjøring stoppet::Deployer ikke ${SHA:0:7} til $CLUSTER fordi main har gått videre til ${main_sha:0:7}. Se jobb-oppsummeringen."
+          {
+            echo "### Rekjøring stoppet: main har gått videre"
+            echo "Denne kjøringen er en rekjøring av \`${SHA:0:7}\`, men main er på \`${main_sha:0:7}\`. Ingenting er deployet til $CLUSTER."
+            echo
+            echo "- Start workflowen på nytt fra main med «Run workflow» for å deploye siste versjon."
+            echo "- Har de nyere commitene en egen kjøring som feilet, rekjør den i stedet."
+            echo "- Endrer de nyere commitene bare filer som ikke trigger deploy, kan du også deploye det eksisterende imaget med workflowen for manuell deploy med image, hvis repoet har den: tag \`${IMAGE##*:}\`, image-navn \`${image_navn%%:*}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
         with:
           persist-credentials: false
