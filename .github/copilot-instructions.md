@@ -72,7 +72,7 @@ europe-north1-docker.pkg.dev/nais-management-233d/<team>/<repo-name>
 |---|---|
 | `build-maven-app.yaml` | Build + optionally push Maven/Kotlin Docker image |
 | `pull-request-maven.yaml` | Run Maven verify on PRs, optionally upload coverage |
-| `deploy.yaml` | Deploy a specific image to a Nais cluster |
+| `deploy.yaml` | Deploy a specific image to a Nais cluster; fails reruns on main once main has moved past the run's commit (see README) |
 | `deploy-with-tag.yaml` | Manual deploy by image tag (constructs full path from repo name) |
 | `scan-vulnerabilities-maven.yaml` | CodeQL + Trivy scan for Maven apps |
 | `sonar.yaml` | Sonar analysis, expects coverage artifacts from prior jobs |
