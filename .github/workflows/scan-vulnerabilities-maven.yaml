@@ -37,7 +37,7 @@ jobs:
           team: ${{ inputs.team }}
       # CodeQL scan
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # ratchet:github/codeql-action/init@v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # ratchet:github/codeql-action/init@v4
         with:
           languages: java-kotlin, actions
           config: |
@@ -54,7 +54,7 @@ jobs:
           maven-command: 'clean package'
           skip-tests: true
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # ratchet:github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # ratchet:github/codeql-action/analyze@v4
       # Trivy scan
       - name: Build docker image
         id: build-docker-image
